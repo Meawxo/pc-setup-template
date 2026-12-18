@@ -1,0 +1,10 @@
+# Debian / Ubuntu packages — one per line, # comments allowed.
+# Guide: docs/packages/apt.md
+# Installed by: ./setup packages
+git
+curl
+unzip
+gh            # GitHub CLI: login for private repos
+# build tools some apps need:
+# build-essential
+# cmake

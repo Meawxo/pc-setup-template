@@ -1,0 +1,3 @@
+# Node CLI tools, installed into ~/.local (no root). Guide: docs/packages/npm.md
+# prettier
+# @anthropic-ai/claude-code

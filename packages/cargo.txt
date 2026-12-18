@@ -1,0 +1,3 @@
+# Rust tools from crates.io (cargo install). Guide: docs/packages/cargo.md
+# bat
+# fd-find

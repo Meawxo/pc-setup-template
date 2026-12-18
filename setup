@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Entry point. Run `./setup --help`.
+set -euo pipefail
+
+SETUP_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+export SETUP_ROOT
+
+for lib in common sudo actions packages apps shell settings doctor; do
+  # shellcheck source=/dev/null
+  source "$SETUP_ROOT/lib/$lib.sh"
+done
+
+usage() {
+  cat <<EOF
+Usage: ./setup [options] <command>
+
+Commands:
+  install           Everything below, in order: packages, apps, shell, settings
+  packages          Install distro packages, flatpak, snap, AUR, pipx, cargo, npm, go (packages/*.txt)
+  apps [name...]    Download/build apps                  (apps/*.sh)
+  shell             Hook aliases into bash/zsh/fish      (shell/)
+  settings          Symlink stored settings into \$HOME   (settings/)
+  capture           Copy settings from THIS machine into the repo
+  diff              Show where this machine differs from the repo
+  doctor            Check the machine and show what is set up
+
+Options:
+  -n, --dry-run     Print what would happen, change nothing
+  -y, --yes         Don't ask for confirmation (sudo may still ask for your password)
+      --no-sudo     Skip everything that needs root (distro packages, snaps, AUR)
+  -h, --help        Show this help
+
+Root is only used for system packages. You're shown what needs it and asked first.
+Files that get replaced are backed up to ~/.setup-backup/<date>/.
+At the end you're told if you need a new terminal, a re-login or a reboot.
+Log: output/setup.log
+EOF
+}
+
+cmd_install() {
+  confirm "Install packages and apps, and replace config files (backups go to $BACKUP_DIR)?" \
+    || die "Aborted. Use --yes for non-interactive runs."
+
+  # Ask for root once, up front, so the long run isn't interrupted by a password prompt.
+  local pm
+  local -a reasons=()
+  if pm=$(detect_pm); then mapfile -t reasons < <(root_reasons "$pm"); fi
+  if ((${#reasons[@]})); then
+    if ! sudo_begin "${reasons[@]}"; then
+      [[ $NO_SUDO == 1 ]] || warn "Continuing without root: system packages will be skipped"
+      NO_SUDO=1
+      export NO_SUDO
+    fi
+  fi
+
+  # Each step is its own process, so one failing step doesn't stop the others.
+  local step
+  local -a failed=()
+  for step in packages apps shell settings; do
+    log "━━ $step ━━"
+    SETUP_CHILD=1 "$SETUP_ROOT/setup" "$step" || failed+=("$step")
+  done
+
+  if ((${#failed[@]})); then
+    die "Finished with errors in: ${failed[*]} — see output/setup.log"
+  fi
+  log "Done."
+}
+
+# Runs when a changing command finishes (also on failure): say what's left to do.
+on_exit() {
+  local rc=$?
+  sudo_end
+  actions_detect || true
+  actions_report || true
+  exit "$rc"
+}
+
+while (($#)); do
+  case $1 in
+    -n|--dry-run) DRY_RUN=1; shift ;;
+    -y|--yes)     ASSUME_YES=1; shift ;;
+    --no-sudo)    NO_SUDO=1; shift ;;
+    -h|--help|help) usage; exit 0 ;;
+    -*) die "Unknown option: $1 (see ./setup --help)" ;;
+    *)  break ;;
+  esac
+done
+export DRY_RUN ASSUME_YES NO_SUDO
+
+if [[ $EUID -eq 0 ]]; then
+  warn "Running as root — files will be set up for root's \$HOME, not your user."
+fi
+
+cmd=${1:-}
+(($#)) && shift
+
+# Commands that change the system get a before/after check, but only in the
+# top-level process (install runs its steps as children with SETUP_CHILD=1).
+case $cmd in
+  install|packages|apps|shell|settings)
+    if [[ -z ${SETUP_CHILD:-} ]]; then
+      actions_begin
+      trap on_exit EXIT
+    fi ;;
+esac
+
+case $cmd in
+  install)  cmd_install ;;
+  packages) cmd_packages ;;
+  apps)     cmd_apps "$@" ;;
+  shell)    cmd_shell ;;
+  settings) cmd_settings ;;
+  capture)  cmd_capture ;;
+  diff)     cmd_diff ;;
+  doctor)   cmd_doctor ;;
+  "")       usage; exit 1 ;;
+  *)        die "Unknown command: $cmd (see ./setup --help)" ;;
+esac

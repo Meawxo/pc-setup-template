@@ -1,0 +1,4 @@
+# Snap packages (Ubuntu) — one per line, flags allowed after the name. Needs root.
+# Guide: docs/packages/snap.md
+# spotify
+# code --classic

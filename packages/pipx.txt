@@ -1,0 +1,3 @@
+# Python CLI tools, installed per-user with pipx. Guide: docs/packages/pipx.md
+# httpie
+# ruff==0.8.4

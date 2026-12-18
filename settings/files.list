@@ -1,0 +1,11 @@
+# Settings to manage — paths relative to $HOME, one per line. Files or folders.
+#   ./setup capture   copies them from this machine into settings/home/
+#   ./setup settings  symlinks settings/home/<path> -> ~/<path>
+#
+# ALLOWLIST ONLY. Never add whole ~/.config, ~/.ssh, browser profiles,
+# ~/.config/gh, or anything with tokens. See docs/security.md.
+
+# .gitconfig
+# .config/fish/config.fish
+# .config/nvim
+# .tmux.conf

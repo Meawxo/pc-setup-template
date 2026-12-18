@@ -1,0 +1,5 @@
+# Flathub app IDs — one per line. Installed per-user.
+# Guide: docs/packages/flatpak.md
+# Find IDs with: flatpak search <name>
+# org.mozilla.firefox
+# com.visualstudio.code

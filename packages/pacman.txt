@@ -1,0 +1,7 @@
+# Arch packages — one per line, # comments allowed.
+# Guide: docs/packages/pacman.md
+git
+curl
+unzip
+github-cli    # GitHub CLI: login for private repos
+# base-devel cmake

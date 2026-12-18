@@ -1,0 +1,2 @@
+# AUR packages (Arch only), installed with yay or paru. Guide: docs/packages/aur.md
+# visual-studio-code-bin

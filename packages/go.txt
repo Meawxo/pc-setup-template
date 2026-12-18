@@ -1,0 +1,2 @@
+# Go tools: package@version, one per line. Guide: docs/packages/go.md
+# github.com/jesseduffield/lazygit@v0.44.1

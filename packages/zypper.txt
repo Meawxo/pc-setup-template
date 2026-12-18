@@ -1,0 +1,7 @@
+# openSUSE packages — one per line, # comments allowed.
+# Guide: docs/packages/zypper.md
+git
+curl
+unzip
+gh            # GitHub CLI: login for private repos
+# gcc make cmake

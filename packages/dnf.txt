@@ -1,0 +1,7 @@
+# Fedora packages — one per line, # comments allowed.
+# Guide: docs/packages/dnf.md
+git
+curl
+unzip
+gh            # GitHub CLI: login for private repos
+# gcc make cmake
